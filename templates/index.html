@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Thêm sách mới</h2>
+<form action="{{ url_for('add_book') }}" method="POST">
+    <input type="text" name="title" placeholder="Tên sách" required>
+    <input type="text" name="author" placeholder="Tác giả">
+    <input type="number" name="total_pages" placeholder="Số trang" min="0">
+    <select name="status">
+        <option value="to_read">Muốn đọc</option>
+        <option value="reading">Đang đọc</option>
+        <option value="completed">Đã đọc</option>
+    </select>
+    <button type="submit">Lưu sách</button>
+</form>
+
+<h2>Danh sách sách</h2>
+<ul>
+    {% for book in books %}
+        <li>
+            <a href="{{ url_for('book_detail', book_id=book.id) }}"><strong>{{ book.title }}</strong></a>
+            - {{ book.author or 'Chưa rõ tác giả' }}
+            ({{ book.status }})
+        </li>
+    {% else %}
+        <li>Chưa có cuốn sách nào.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

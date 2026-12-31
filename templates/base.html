@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tủ sách cá nhân</title>
+</head>
+<body>
+    <header>
+        <h1><a href="{{ url_for('index') }}">Tủ sách & Ghi chú</a></h1>
+        <hr>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
