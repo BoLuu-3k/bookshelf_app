@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Thống kê đọc sách cá nhân</h2>
+
+<div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
+    <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; min-width: 150px;">
+        <div style="color: #64748b; font-size: 0.9em;">Tổng số sách</div>
+        <div style="font-size: 1.8em; font-weight: bold;">{{ total_books }}</div>
+        <small>Đã đọc: {{ completed_count }} | Đang đọc: {{ reading_count }} | Muốn đọc: {{ to_read_count }}</small>
+    </div>
+
+    <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; min-width: 150px;">
+        <div style="color: #64748b; font-size: 0.9em;">Tổng trang đã đọc</div>
+        <div style="font-size: 1.8em; font-weight: bold;">{{ total_pages_read }}</div>
+        <small>Tính từ nhật ký buổi đọc</small>
+    </div>
+
+    <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; min-width: 150px;">
+        <div style="color: #64748b; font-size: 0.9em;">Thời gian đọc</div>
+        <div style="font-size: 1.8em; font-weight: bold;">{{ total_hours }} giờ</div>
+        <small>({{ total_minutes }} phút)</small>
+    </div>
+
+    <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; min-width: 150px;">
+        <div style="color: #64748b; font-size: 0.9em;">Tổng ghi chú</div>
+        <div style="font-size: 1.8em; font-weight: bold;">{{ total_notes }}</div>
+        <small>Trang ghi chú Markdown</small>
+    </div>
+</div>
+
+<hr>
+
+<h3>Số trang đọc theo tháng</h3>
+{% if chart_labels %}
+    <div style="max-width: 700px; margin-bottom: 24px;">
+        <canvas id="readingChart"
+                data-labels='{{ chart_labels | tojson }}'
+                data-values='{{ chart_values | tojson }}'></canvas>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const canvas = document.getElementById('readingChart');
+        const chartLabels = JSON.parse(canvas.dataset.labels);
+        const chartValues = JSON.parse(canvas.dataset.values);
+
+        const ctx = canvas.getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Số trang đã đọc',
+                    data: chartValues,
+                    backgroundColor: '#3b82f6',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+{% else %}
+    <p>Chưa có dữ liệu buổi đọc để vẽ biểu đồ. Hãy vào một cuốn sách và log buổi đọc đầu tiên nhé!</p>
+{% endif %}
+
+<hr>
+
+<h3>Top Tag sử dụng nhiều nhất</h3>
+<ul>
+    {% for t in tag_stats %}
+        <li>
+            <a href="{{ url_for('index', tag=t.name) }}">#{{ t.name }}</a>: {{ t.count }} lượt gắn (sách + note)
+        </li>
+    {% else %}
+        <li>Chưa có tag nào.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
